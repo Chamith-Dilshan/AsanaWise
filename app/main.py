@@ -1,24 +1,10 @@
-from typing import Annotated
-from fastapi.security import OAuth2PasswordBearer
-
-from fastapi import FastAPI, Depends
-from app import user_model
+from fastapi import FastAPI
+from app.models import user
 from app.databse import engine
-from app.routers import routers
+from app.routers.auth import router as auth_router
 
-user_model.Base.metadata.create_all(bind=engine)
+user.BaseModel.metadata.create_all(bind=engine)
 
 app = FastAPI()
 
-app.include_router(routers.router)
-
-@app.get("/")
-def root():
-    return {"message": "Yoga Pose Correction API Running"}
-
-
-
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
-@app.get("/items/")
-async def read_items(token: Annotated[str, Depends(oauth2_scheme)]):
-    return {"token": token}
+app.include_router(auth_router)

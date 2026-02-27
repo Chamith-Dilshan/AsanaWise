@@ -1,7 +1,7 @@
+from pydantic import BaseModel
 from sqlalchemy import Column, Integer, String
-from app.databse import Base
 
-class User(Base):
+class User(BaseModel):
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
