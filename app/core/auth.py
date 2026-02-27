@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from passlib.context import CryptContext
@@ -55,9 +57,9 @@ def decode_access_token(token: str) -> dict:
     except JWTError as e:
         raise e
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login")  # this points to your login endpoint
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+def get_current_user(token: Annotated[str,Depends(oauth2_scheme)], db: Session = Depends(get_db)):
     """
     Validates the JWT token and returns the current user from DB.
     """
