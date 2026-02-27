@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.auth import (
     ACCESS_TOKEN_EXPIRE_MINUTES,
-    DUMMY_HASH,
+    PASSWORD_HASH,
     create_access_token,
     get_current_user_dep,
     get_password_hash,
@@ -35,7 +35,7 @@ def _get_user_by_email(db: Session, email: str) -> User | None:
 def _authenticate_user(db: Session, username: str, password: str) -> User | bool:
     user = _get_user_by_username(db, username)
     if not user:
-        verify_password(password, DUMMY_HASH)  # timing-safe rejection
+        verify_password(password, PASSWORD_HASH)  # timing-safe rejection
         return False
     if not verify_password(password, user.hashed_password):
         return False
@@ -89,7 +89,7 @@ async def login_for_access_token(
 async def read_users_me(
     token_data: Annotated[TokenData, Depends(get_current_user_dep)],
     db: Session = Depends(get_db),
-) -> UserResponse:
+) -> User:
     """Return the currently authenticated user's profile."""
     user = _get_user_by_username(db, token_data.username)
     if user is None:

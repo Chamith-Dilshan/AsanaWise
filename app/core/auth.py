@@ -22,7 +22,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 60
 pwd_context = PasswordHash((Argon2Hasher(),))
 
 # Pre-hashed dummy used during timing-safe rejection when user is not found
-DUMMY_HASH: str = pwd_context.hash("__dummy__")
+PASSWORD_HASH: str = pwd_context.hash("sdaadsssssssssssssssadsadawda")
 
 # --- OAuth2 scheme ---
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
