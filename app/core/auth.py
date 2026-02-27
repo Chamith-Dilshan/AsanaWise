@@ -1,33 +1,49 @@
-from fastapi import HTTPException, status
-from passlib.context import CryptContext
-from jose import jwt
-from datetime import datetime, timedelta, timezone
 import os
-from dotenv import load_dotenv
+from datetime import datetime, timedelta, timezone
 
-# Load environment variables
+import jwt
+from dotenv import load_dotenv
+from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+from jwt.exceptions import InvalidTokenError
+from pwdlib import PasswordHash
+from pwdlib.hashers.argon2 import Argon2Hasher
+
+from app.schemas.token import TokenData
+
 load_dotenv()
 
-# --- Constants / Config ---
-SECRET_KEY = os.getenv("SECRET_KEY", "supersecretkey")  # fallback for dev
+# --- Config ---
+SECRET_KEY: str = os.getenv("SECRET_KEY", "supersecretkey")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
-# --- Password hashing ---
-pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")
+# --- Password hashing (pwdlib + Argon2) ---
+pwd_context = PasswordHash((Argon2Hasher(),))
 
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+# Pre-hashed dummy used during timing-safe rejection when user is not found
+DUMMY_HASH: str = pwd_context.hash("__dummy__")
+
+# --- OAuth2 scheme ---
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+
+
+# --- Password helpers ---
+def verify_password(plain: str, hashed: str) -> bool:
+    return pwd_context.verify(plain, hashed)
 
 
 def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
 
 
+# --- JWT helpers ---
 def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
     to_encode = data.copy()
-    expire = datetime.now(timezone.utc) + (expires_delta or timedelta(minutes=15))
-    to_encode.update({"exp": expire})
+    expire = datetime.now(timezone.utc) + (
+        expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    )
+    to_encode["exp"] = expire
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 
@@ -45,3 +61,8 @@ def decode_token(token: str) -> TokenData:
         return TokenData(username=username)
     except InvalidTokenError:
         raise credentials_exception
+
+
+# --- Dependency: get current user (injected into protected routes) ---
+async def get_current_user_dep(token: str = Depends(oauth2_scheme)) -> TokenData:
+    return decode_token(token)

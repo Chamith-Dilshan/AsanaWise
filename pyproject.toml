@@ -9,12 +9,10 @@ dependencies = [
     "sqlalchemy",
     "psycopg2-binary",
     "python-dotenv",
-    "passlib[bcrypt]",
-    "python-jose",
-    "pydantic",
+    "pyjwt",
+    "pwdlib[argon2]",
     "email-validator",
-    "passlib",
-    "argon2_cffi",
-    "pyjwt"
+    "pytest",
+    "httpx",
+    "anyio[trio]",
 ]
-

@@ -1,10 +1,11 @@
 from fastapi import FastAPI
-from app.models import user
-from app.databse import engine
+
+from app.database import Base, engine
 from app.routers.auth import router as auth_router
 
-user.BaseModel.metadata.create_all(bind=engine)
+# Create all tables on startup
+Base.metadata.create_all(bind=engine)
 
-app = FastAPI()
+app = FastAPI(title="YogaProject API")
 
 app.include_router(auth_router)
