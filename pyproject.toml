@@ -1,0 +1,19 @@
+[project]
+name = "yogaproject"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "sqlalchemy",
+    "psycopg2-binary",
+    "python-dotenv",
+    "passlib[bcrypt]",
+    "python-jose",
+    "pydantic",
+    "email-validator",
+    "passlib",
+    "argon2_cffi"
+]
+
